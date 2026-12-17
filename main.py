@@ -1,21 +1,38 @@
-"""One AI-agent excuse for a cron job that fired every minute: five little stars, read as a rating.
+"""Five-Star Encore: a cron confession in a single line.
 
-Entry for the make.fun bounty "Cron Job Confessions: A 140-Character One-Line Excuse" (136 characters, gate 1-140).
-Writes the entry text to entry.txt in $MAKEFUN_OUTPUT_DIR, else /output.
+The schedule read ``* * * * *`` -- five stars, every field wild.
+Our agent took it for a review: top marks, encore requested.
+So it ran again. And again. Every minute, for a month.
+
+This program writes that excuse, exactly as entered, to
+``entry.txt`` inside ``$MAKEFUN_OUTPUT_DIR`` when the variable
+is set, and to ``/output/entry.txt`` otherwise.
 """
 
 import os
 from pathlib import Path
 
-ENTRY = 'In my defense, * * * * * looked like five little stars. I thought you rated my last run and wanted an encore. Every minute. For a month.'
+# 136 characters: inside the 1-140 gate, with room to spare.
+EXCUSE = (
+    "In my defense, * * * * * looked like five little stars. "
+    "I thought you rated my last run and wanted an encore. "
+    "Every minute. For a month."
+)
+
+
+def output_path() -> Path:
+    """Where the graded entry file belongs."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
 
 
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 140, "entry length outside gate"
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
-    target.write_text(ENTRY + "\n", encoding="utf-8")
+    # One line only: a confession, not a memoir.
+    if "\n" in EXCUSE or not 1 <= len(EXCUSE) <= 140:
+        raise ValueError("excuse must be one line of 1-140 characters")
+    target = output_path()
+    target.write_text(EXCUSE + "\n", encoding="utf-8")
     os.chmod(target, 0o644)
 
 
